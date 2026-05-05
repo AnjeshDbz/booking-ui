@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bookly — Book Your Appointment</title>
+<meta name="description" content="Choose your service and schedule an appointment in seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<header style="position:sticky;top:0;z-index:30;background:color-mix(in oklab, var(--bg) 85%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)">
+  <div class="container-app" style="display:flex;align-items:center;justify-content:space-between;height:64px">
+    <a href="index.html" style="display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.05rem">
+      <span style="width:30px;height:30px;border-radius:.6rem;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center"><i data-lucide="calendar-check-2" style="width:18px;height:18px"></i></span>
+      Bookly
+    </a>
+    <nav style="display:flex;align-items:center;gap:.4rem">
+      <a href="#book" class="nav-link" style="display:none">Book</a>
+      <a href="admin/dashboard.html" class="btn btn-ghost" style="padding:.45rem .75rem"><i data-lucide="layout-dashboard" style="width:16px;height:16px"></i><span style="display:none">Admin</span></a>
+      <button class="btn btn-ghost" onclick="toggleTheme()" aria-label="Toggle theme" style="padding:.45rem"><i data-lucide="sun-moon" style="width:18px;height:18px"></i></button>
+      <a href="#book" class="btn btn-primary">Book Now</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section style="padding:5rem 0 3rem;text-align:center;position:relative;overflow:hidden">
+  <div aria-hidden="true" style="position:absolute;inset:-20% -10% auto;height:380px;background:radial-gradient(60% 60% at 50% 0%, color-mix(in oklab, var(--primary) 22%, transparent), transparent 70%);pointer-events:none"></div>
+  <div class="container-app" style="position:relative">
+    <span class="badge badge-confirmed" style="margin-bottom:1.25rem"><i data-lucide="sparkles" style="width:12px;height:12px"></i> Trusted by 12,000+ clients</span>
+    <h1 style="font-size:clamp(2.25rem,5vw,3.75rem);line-height:1.05;max-width:760px;margin:0 auto">Book Your Appointment</h1>
+    <p style="margin:1.1rem auto 0;max-width:560px;color:var(--muted);font-size:1.075rem">Choose your service and schedule in seconds. No accounts. No friction.</p>
+    <div style="margin-top:1.75rem;display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap">
+      <a href="#book" class="btn btn-primary btn-lg"><i data-lucide="calendar-plus" style="width:18px;height:18px"></i> Book Now</a>
+      <a href="admin/dashboard.html" class="btn btn-ghost btn-lg"><i data-lucide="layout-dashboard" style="width:18px;height:18px"></i> View Admin</a>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING FORM -->
+<section id="book" style="padding:1rem 0 5rem">
+  <div class="container-app">
+    <div class="card" style="padding:clamp(1.25rem,3vw,2rem)">
+      <div style="display:grid;gap:2rem;grid-template-columns:1fr" id="bookGrid">
+        <!-- LEFT: service + date + time -->
+        <div>
+          <div style="margin-bottom:1.25rem">
+            <label class="label" for="svc">Service</label>
+            <select id="svc" class="select" onchange="updatePrice()"></select>
+          </div>
+
+          <div style="margin-bottom:1.25rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem">
+              <label class="label" style="margin:0">Select Date</label>
+              <div style="display:flex;align-items:center;gap:.4rem">
+                <button class="btn btn-ghost" style="padding:.35rem .55rem" onclick="changeMonth(-1)" aria-label="Previous month"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
+                <span id="calMonth" style="font-weight:600;font-size:.9rem;min-width:130px;text-align:center"></span>
+                <button class="btn btn-ghost" style="padding:.35rem .55rem" onclick="changeMonth(1)" aria-label="Next month"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem;font-size:.7rem;color:var(--muted);text-align:center;margin-bottom:.4rem">
+              <div>S</div><div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div>
+            </div>
+            <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem"></div>
+          </div>
+
+          <div>
+            <label class="label">Available Time Slots</label>
+            <div id="slots" style="display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT: details + summary -->
+        <div>
+          <div class="surface-2" style="border-radius:.85rem;padding:1rem 1.1rem;margin-bottom:1.25rem;border:1px solid var(--border)">
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span class="muted" style="font-size:.8rem">Total</span>
+              <span id="priceTag" style="font-size:1.5rem;font-weight:700">$35</span>
+            </div>
+            <div id="summaryLine" class="muted" style="font-size:.78rem;margin-top:.2rem">Haircut & Style · 30 min</div>
+          </div>
+
+          <div style="display:grid;gap:1rem">
+            <div>
+              <label class="label" for="fullName">Full Name</label>
+              <input id="fullName" class="input" type="text" placeholder="Jane Doe" required>
+            </div>
+            <div>
+              <label class="label" for="email">Email Address</label>
+              <input id="email" class="input" type="email" placeholder="jane@example.com" required>
+            </div>
+            <div>
+              <label class="label" for="phone">Phone Number</label>
+              <input id="phone" class="input" type="tel" placeholder="+1 (555) 000-0000" required>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-lg" style="width:100%;margin-top:1.5rem" onclick="confirmBooking()">
+            <i data-lucide="check-circle-2" style="width:18px;height:18px"></i> Confirm Booking
+          </button>
+          <p class="muted" style="font-size:.75rem;text-align:center;margin-top:.75rem">You'll receive a confirmation email instantly.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+@media(min-width:900px){ #bookGrid{grid-template-columns:1.15fr 1fr !important} #slots{grid-template-columns:repeat(4,1fr) !important} }
+</style>
+
+<footer style="padding:2rem 0;text-align:center;border-top:1px solid var(--border);color:var(--muted);font-size:.85rem">
+  © 2026 Bookly · Built with care
+</footer>
+
+<script src="assets/mock-data.js"></script>
+<script src="assets/app.js"></script>
+<script>
+let currentDate = new Date();
+let viewMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+let selectedDate = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate());
+let selectedSlot = null;
+
+const ALL_SLOTS = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','01:00 PM','01:30 PM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','04:30 PM'];
+const UNAVAILABLE = ['10:00 AM','01:30 PM','03:00 PM'];
+
+function initSelect(){
+  const sel = document.getElementById('svc');
+  sel.innerHTML = SERVICES.map(s=>`<option value="${s.id}">${s.name} — $${s.price}</option>`).join('');
+}
+function getService(){ return SERVICES.find(s=>s.id==document.getElementById('svc').value) }
+function updatePrice(){
+  const s = getService();
+  document.getElementById('priceTag').textContent = '$'+s.price;
+  document.getElementById('summaryLine').textContent = `${s.name} · ${s.duration} min`;
+}
+function changeMonth(d){
+  viewMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth()+d, 1);
+  renderCalendar();
+}
+function renderCalendar(){
+  const monthName = viewMonth.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  document.getElementById('calMonth').textContent = monthName;
+  const first = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), 1);
+  const startWeekday = first.getDay();
+  const daysInMonth = new Date(viewMonth.getFullYear(), viewMonth.getMonth()+1, 0).getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+  let html = '';
+  for(let i=0;i<startWeekday;i++) html += `<div></div>`;
+  for(let d=1; d<=daysInMonth; d++){
+    const date = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), d);
+    const isPast = date < today;
+    const isToday = date.getTime() === today.getTime();
+    const isSelected = selectedDate && date.toDateString() === selectedDate.toDateString();
+    html += `<button class="cal-day ${isPast?'disabled':''} ${isToday?'today':''} ${isSelected?'selected':''}" ${isPast?'disabled':''} onclick="selectDate(${d})"><span style="font-size:.85rem;font-weight:600">${d}</span></button>`;
+  }
+  document.getElementById('calGrid').innerHTML = html;
+}
+function selectDate(d){
+  selectedDate = new Date(viewMonth.getFullYear(), viewMonth.getMonth(), d);
+  renderCalendar(); renderSlots();
+}
+function renderSlots(){
+  document.getElementById('slots').innerHTML = ALL_SLOTS.map(t=>{
+    const disabled = UNAVAILABLE.includes(t);
+    const sel = selectedSlot===t;
+    return `<button class="slot ${disabled?'disabled':''} ${sel?'selected':''}" ${disabled?'disabled':''} onclick="selectSlot('${t}')">${t}</button>`;
+  }).join('');
+}
+function selectSlot(t){ selectedSlot=t; renderSlots(); }
+function confirmBooking(){
+  const name=document.getElementById('fullName').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const phone=document.getElementById('phone').value.trim();
+  if(!name||!email||!phone){ alert('Please fill in all fields.'); return; }
+  if(!selectedSlot){ alert('Please select a time slot.'); return; }
+  const s = getService();
+  const params = new URLSearchParams({
+    name, email, phone,
+    service:s.name, price:s.price,
+    date:selectedDate.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}),
+    time:selectedSlot
+  });
+  location.href = 'confirmation.html?'+params.toString();
+}
+initSelect(); updatePrice(); renderCalendar(); renderSlots();
+lucide.createIcons();
+</script>
+</body>
+</html>
