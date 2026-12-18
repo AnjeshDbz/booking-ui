@@ -155,3 +155,39 @@ It turns on maintenance mode, pulls the code, installs packages, updates the dat
 | **Database connection refused** | Check `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` in `.env`, then `php artisan config:cache`. |
 | **Changes to `.env` don't apply** | Run `php artisan config:cache` after every `.env` edit. |
 | **Emails not arriving** | Settings → Email (SMTP) → **Send test email** shows the mail server's exact error. |
+
+---
+
+# Option B: manual upload with File Manager (no Git)
+
+Layout on Hostinger (example domain `speedy-chocolate-albatross-98.hostingersite.com`):
+
+```
+/domains/<domain>/booking-app/            ← the app (not reachable from the web)
+/domains/<domain>/public_html/booking/    ← only the public files → https://<domain>/booking
+```
+
+1. **Build the packages** on your computer (or use the ones in `deploy/packages/`):
+   - `1-booking-app.zip`: the app with production packages (`composer install --no-dev`), no `.env`, no tests.
+   - `2-booking-public.zip`: the contents of `public/`, with `index.php` replaced by
+     `deploy/hostinger-public-index.php` (it loads the app from `../../booking-app`).
+2. **File Manager → `/domains/<domain>/`** → upload `1-booking-app.zip` → **Extract** → you get `booking-app/`.
+3. **File Manager → `public_html/booking/`** → upload `2-booking-public.zip` → **Extract** here.
+4. **Database:** hPanel → Databases → create database + user.
+5. **`.env`:** in `booking-app/`, copy `.env.production.example` to `.env` and edit:
+   `APP_URL=https://<domain>/booking`, `WEBSITE_URL=https://<domain>`, `DB_HOST` (as shown in hPanel, usually `localhost`),
+   `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`.
+6. **Terminal** (File Manager's terminal icon, or SSH):
+   ```bash
+   cd ~/domains/<domain>/booking-app
+   php artisan key:generate --force
+   php artisan migrate --force
+   php artisan app:create-admin
+   chmod -R 775 storage bootstrap/cache
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+7. Open `https://<domain>/booking` and sign in at `https://<domain>/booking/login`, then follow step 8 above.
+
+**Updating manually:** upload a new `1-booking-app.zip`, extract over `booking-app/` (your `.env` and
+`storage/` stay), re-upload `2-booking-public.zip` into `public_html/booking/` if public files changed,
+then run `php artisan migrate --force && php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache`.
