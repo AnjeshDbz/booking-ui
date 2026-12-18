@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Time Slots — Bookly Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" style="width:260px;padding:1.25rem;display:flex;flex-direction:column;gap:1.25rem;height:100vh;position:fixed;top:0;left:0">
+  <a href="dashboard.html" style="display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.05rem;padding:.25rem .25rem">
+    <span style="width:32px;height:32px;border-radius:.6rem;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center"><i data-lucide="calendar-check-2" style="width:18px;height:18px"></i></span>
+    Bookly
+  </a>
+  <nav style="display:flex;flex-direction:column;gap:.25rem;flex:1">
+    <a href="dashboard.html" class="nav-link "><i data-lucide="layout-dashboard" style="width:18px;height:18px"></i>Dashboard</a>
+<a href="appointments.html" class="nav-link "><i data-lucide="calendar-clock" style="width:18px;height:18px"></i>Appointments</a>
+<a href="calendar.html" class="nav-link "><i data-lucide="calendar-days" style="width:18px;height:18px"></i>Calendar</a>
+<a href="services.html" class="nav-link "><i data-lucide="scissors" style="width:18px;height:18px"></i>Services</a>
+<a href="timeslots.html" class="nav-link active"><i data-lucide="clock" style="width:18px;height:18px"></i>Time Slots</a>
+<a href="payments.html" class="nav-link "><i data-lucide="credit-card" style="width:18px;height:18px"></i>Payments</a>
+<a href="settings.html" class="nav-link "><i data-lucide="settings" style="width:18px;height:18px"></i>Settings</a>
+  </nav>
+  <a href="../index.html" class="nav-link"><i data-lucide="external-link" style="width:18px;height:18px"></i>Customer site</a>
+</aside>
+
+<main style="min-height:100vh" id="main">
+  <header style="position:sticky;top:0;z-index:20;background:color-mix(in oklab, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.5rem">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="btn btn-ghost" onclick="toggleSidebar()" style="padding:.45rem;display:none" id="hamb"><i data-lucide="menu" style="width:18px;height:18px"></i></button>
+        <h2 style="font-size:1.05rem">Time Slots</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <div style="position:relative;display:none" id="searchWrap">
+          <i data-lucide="search" style="width:16px;height:16px;position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--muted)"></i>
+          <input class="input" placeholder="Search…" style="padding-left:2rem;width:240px">
+        </div>
+        <button class="btn btn-ghost" onclick="toggleTheme()" aria-label="Toggle theme" style="padding:.5rem"><i data-lucide="sun-moon" style="width:18px;height:18px"></i></button>
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem">AK</div>
+      </div>
+    </div>
+  </header>
+  <div style="padding:1.5rem;max-width:1400px;margin:0 auto" class="fade-in">
+    
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap;gap:.75rem">
+  <div style="display:flex;gap:.3rem;background:var(--surface-2);padding:.25rem;border-radius:.6rem;overflow-x:auto" class="scrollbar-thin">
+    <button class="btn dayTab active" data-d="0" onclick="pickDay(this,0)" style="background:var(--surface);font-size:.8rem;padding:.4rem .85rem">Mon</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,1)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Tue</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,2)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Wed</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,3)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Thu</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,4)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Fri</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,5)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Sat</button>
+    <button class="btn btn-ghost dayTab" onclick="pickDay(this,6)" style="font-size:.8rem;padding:.4rem .85rem;border-color:transparent">Sun</button>
+  </div>
+  <button class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px"></i>Add Slot</button>
+</div>
+
+<div class="card" style="padding:.5rem">
+  <div id="slotList"></div>
+</div>
+
+  </div>
+</main>
+
+<style>
+@media(min-width:1024px){ #main{margin-left:260px} }
+@media(max-width:1023px){ #hamb{display:inline-flex !important} }
+@media(min-width:768px){ #searchWrap{display:block !important} }
+</style>
+
+<script src="../assets/mock-data.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+const SLOTS = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','01:00 PM','01:30 PM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','04:30 PM','05:00 PM'];
+const DISABLED_IDX = [3,8];
+function render(){
+  document.getElementById('slotList').innerHTML = SLOTS.map((t,i)=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:.85rem">
+        <div class="stat-icon" style="width:36px;height:36px"><i data-lucide="clock" style="width:16px;height:16px"></i></div>
+        <div>
+          <div style="font-weight:600;font-size:.9rem">${t}</div>
+          <div class="muted" style="font-size:.75rem">${DISABLED_IDX.includes(i)?'Unavailable':'Available for booking'}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <span class="badge ${DISABLED_IDX.includes(i)?'badge-cancelled':'badge-completed'}">${DISABLED_IDX.includes(i)?'Inactive':'Active'}</span>
+        <div class="switch ${DISABLED_IDX.includes(i)?'':'on'}"></div>
+      </div>
+    </div>`).join('');
+  lucide.createIcons();
+}
+function pickDay(btn){
+  document.querySelectorAll('.dayTab').forEach(b=>{b.style.background='transparent';b.style.borderColor='transparent';b.classList.add('btn-ghost')});
+  btn.style.background='var(--surface)';btn.classList.remove('btn-ghost');
+}
+render();
+</script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

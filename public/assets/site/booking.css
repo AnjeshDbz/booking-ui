@@ -1,0 +1,288 @@
+/* Booking page additions on top of the website's site.css (same tokens:
+   --bg --bg2 --bg3 --ink --muted --pop --khaki --line --serif --sans --ease --ease2). */
+
+/* `clip` (not `hidden`) so the sticky summary keeps working */
+.root { overflow-x: clip }
+.bk-hero .big { font-size: clamp(44px, 9vw, 140px) }
+
+/* ------------------------------------------------------------ Step indicator */
+.bk-steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0 0 20px; padding: 0 }
+.bk-steps button {
+  width: 100%; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 18px 8px 10px;
+  border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted);
+  font: 600 14px/1.2 var(--sans); text-align: left; cursor: pointer;
+  transition: background .35s, color .35s, border-color .35s, transform .4s var(--ease);
+}
+.bk-steps button:disabled { cursor: default }
+.bk-steps button:not(:disabled):hover { border-color: var(--ink); color: var(--ink) }
+.bk-steps .n {
+  flex: none; width: 40px; height: 40px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); font: 700 14px/1 var(--sans); letter-spacing: .04em;
+}
+.bk-steps .lbl { display: block; min-width: 0 }
+.bk-steps .k { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase }
+.bk-steps .v { display: block; margin-top: 3px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.bk-steps .is-current button { background: #35322E; border-color: #35322E; color: #FFF8E5 }
+.bk-steps .is-current .n { background: var(--pop); border-color: var(--pop); color: #35322E }
+.bk-steps .is-current .v { color: #FFF8E5 }
+.bk-steps .is-done button { color: var(--ink) }
+.bk-steps .is-done .n { background: var(--ink); border-color: var(--ink); color: var(--bg); font-size: 0 }
+.bk-steps .is-done .n::before { content: "✓"; font-size: 16px }
+
+/* ------------------------------------------------------------ Layout */
+.bk-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 20px; align-items: start }
+.bk-panel { padding: 44px; border-radius: 28px; background: var(--bg2); border: 1px solid var(--line) }
+.bk-step { border: 0; padding: 0; margin: 0; min-width: 0 }
+.bk-step[hidden] { display: none }
+.bk-step.enter { animation: bkIn .55s var(--ease2) both }
+@keyframes bkIn { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: none } }
+.bk-h { display: block; margin: 0; padding: 0; font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; color: var(--ink) }
+.bk-h:focus { outline: none }
+.bk-sub { margin: 12px 0 32px; font-size: 16px; line-height: 1.6; color: var(--muted); max-width: 520px }
+
+/* ------------------------------------------------------------ Step 1: shows */
+.bk-svcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px }
+.bk-svc {
+  position: relative; display: flex; flex-direction: column; gap: 10px; min-height: 170px; padding: 24px;
+  border-radius: 22px; background: var(--bg); border: 1px solid var(--line); cursor: pointer;
+  transition: border-color .35s, background .35s, transform .5s var(--ease);
+}
+.bk-svc input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.bk-svc:hover { border-color: var(--ink); transform: translateY(-3px) rotate(-.4deg) }
+.bk-svc:has(input:checked) { background: var(--pop); border-color: var(--ink) }
+.bk-svc:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px }
+.bk-svc .tick {
+  position: absolute; top: 20px; right: 20px; width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: transparent; transition: background .3s, color .3s;
+}
+.bk-svc:has(input:checked) .tick { background: #35322E; border-color: #35322E; color: #FFF8E5 }
+.bk-svc .tag { font: 600 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--khaki) }
+.bk-svc:has(input:checked) .tag { color: #35322E }
+.bk-svc .nm { padding-right: 36px; font-family: var(--serif); font-size: 30px; line-height: 1.02; color: var(--ink) }
+.bk-svc .desc { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted) }
+.bk-svc:has(input:checked) .desc { color: #35322E }
+.bk-svc .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: auto; padding-top: 8px }
+.bk-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--ink) }
+.bk-svc .price { margin-left: auto; font: 600 18px/1 var(--sans); color: var(--ink); font-variant-numeric: tabular-nums }
+
+/* ------------------------------------------------------------ Step 2: date & time */
+.bk-when { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 32px; align-items: start }
+.bk-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px }
+.bk-month { font-family: var(--serif); font-size: 28px; line-height: 1 }
+.bk-arrows { display: flex; gap: 6px }
+.bk-icon {
+  width: 42px; height: 42px; border-radius: 50%; border: 1px solid rgba(53, 50, 46, .35); background: var(--bg);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink); cursor: pointer;
+  font: 600 18px/1 var(--sans); transition: border-color .3s, transform .4s var(--ease);
+}
+.bk-icon:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-2px) }
+.bk-icon:disabled { opacity: .3; cursor: not-allowed }
+.bk-dow, .bk-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px }
+.bk-dow { margin-bottom: 6px; text-align: center; font: 600 11px/2 var(--sans); letter-spacing: .14em; color: var(--muted) }
+.bk-day {
+  position: relative; aspect-ratio: 1; border-radius: 14px; border: 1px solid transparent; background: var(--bg);
+  font: 600 15px/1 var(--sans); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums;
+  transition: border-color .25s, background .25s, color .25s, transform .4s var(--ease);
+}
+.bk-day::after { content: ""; position: absolute; left: 50%; bottom: 18%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--khaki) }
+.bk-day:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-2px) }
+.bk-day:disabled { background: transparent; color: rgba(53, 50, 46, .28); cursor: not-allowed }
+.bk-day:disabled::after { display: none }
+.bk-day.today { box-shadow: inset 0 0 0 1px var(--khaki) }
+.bk-day.sel { background: #35322E; color: #FFF8E5 }
+.bk-day.sel::after { background: var(--pop) }
+.bk-legend { display: flex; gap: 16px; margin-top: 14px; font-size: 12px; color: var(--muted) }
+.bk-legend span { display: inline-flex; align-items: center; gap: 6px }
+.bk-legend i { width: 6px; height: 6px; border-radius: 50%; background: var(--khaki) }
+
+.bk-slots-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 16px }
+.bk-slots-head strong { font-family: var(--serif); font-weight: 400; font-size: 28px; line-height: 1 }
+.bk-slots-head span { font-size: 13px; color: var(--muted); white-space: nowrap }
+.bk-period { margin: 18px 0 8px; font: 600 11px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
+.bk-period:first-child { margin-top: 0 }
+.bk-slot-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.bk-slot {
+  min-height: 46px; padding: 0 8px; border-radius: 999px; border: 1px solid rgba(53, 50, 46, .35); background: var(--bg);
+  font: 600 14px/1 var(--sans); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums;
+  transition: background .25s, color .25s, border-color .25s, transform .4s var(--ease);
+}
+.bk-slot:hover:not(:disabled) { border-color: var(--ink); transform: translateY(-2px) }
+.bk-slot.sel { background: #35322E; border-color: #35322E; color: #FFF8E5 }
+.bk-slot:disabled { cursor: not-allowed; text-decoration: line-through; opacity: .38 }
+.bk-empty { padding: 28px 20px; border: 1px dashed rgba(53, 50, 46, .3); border-radius: 18px; text-align: center; font-size: 14px; line-height: 1.6; color: var(--muted) }
+
+/* ------------------------------------------------------------ Step 3: details */
+.bk-fields { display: grid; gap: 18px }
+.bk-fields .frow { margin-top: 0 }
+.fld .hint { margin: 0; font-size: 13px; color: var(--muted) }
+.fld .err { margin: 0; font-size: 13px; color: #8E3229 }
+.fld.invalid input { border-color: #A8423A; box-shadow: 0 0 0 3px rgba(168, 66, 58, .15) }
+
+/* ------------------------------------------------------------ Step 4: review */
+.bk-review { margin: 0; border-top: 1px solid var(--line) }
+.bk-rv { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--line) }
+.bk-rv dt { font: 600 12px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+.bk-rv dd { margin: 0; min-width: 0 }
+.bk-rv .big-v { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.1; overflow-wrap: anywhere }
+.bk-rv .small-v { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere }
+.bk-edit { border: 0; background: none; padding: 0; font: 600 13px/1 var(--sans); color: var(--ink); text-decoration: underline; text-decoration-color: var(--pop); text-decoration-thickness: 3px; text-underline-offset: 5px; cursor: pointer }
+.bk-total { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 24px 0 0 }
+.bk-total span { font: 600 12px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted) }
+.bk-total strong { font-family: var(--serif); font-weight: 400; font-size: 52px; line-height: 1; font-variant-numeric: tabular-nums }
+.bk-secure { display: flex; align-items: center; gap: 10px; margin: 20px 0 0; font-size: 14px; color: var(--muted) }
+.bk-secure svg { flex: none }
+
+.bk-alert { display: flex; gap: 10px; align-items: flex-start; margin-top: 20px; padding: 14px 18px; border-radius: 16px; background: #F5DFDA; color: #8E3229; font-size: 14px; line-height: 1.5 }
+.bk-alert[hidden] { display: none }
+
+/* ------------------------------------------------------------ Step navigation */
+.bk-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line) }
+.bk-nav .btn { min-height: 52px }
+.bk-nav .is-hidden { visibility: hidden }
+.bk-nav [hidden], .bk [hidden] { display: none !important }
+.bk-count { font: 600 12px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--muted) }
+.btn.is-loading { pointer-events: none; opacity: .75 }
+.btn.is-loading::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite }
+.bk-hint { margin: 12px 0 0; min-height: 1.2em; font-size: 13px; color: #8E3229; text-align: right }
+
+/* ------------------------------------------------------------ Summary */
+.bk-sum { position: sticky; top: 108px; padding: 32px; border-radius: 28px; background: #35322E; color: #FFF8E5 }
+.bk-sum .eyebrow { color: #FFF8E5 }
+.bk-sum h3 { margin: 14px 0 0; font-family: var(--serif); font-weight: 400; font-size: 36px; line-height: 1 }
+.bk-sum dl { margin: 24px 0 0 }
+.bk-sum dl div { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-top: 1px solid rgba(255, 248, 229, .14) }
+.bk-sum dt { flex: none; font: 600 11px/1.6 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--pop) }
+.bk-sum dd { margin: 0; min-width: 0; font-size: 15px; text-align: right; overflow-wrap: anywhere }
+.bk-sum dd.empty { opacity: .45 }
+.bk-sum .tot { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-top: 18px; border-top: 1px solid rgba(255, 248, 229, .3) }
+.bk-sum .tot span { font: 600 11px/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--pop) }
+.bk-sum .tot strong { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; font-variant-numeric: tabular-nums }
+.bk-sum .note { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 0; font-size: 13px; line-height: 1.5; color: var(--pop) }
+
+/* ------------------------------------------------------------ Confirmation page */
+.cf { max-width: 760px; margin: 0 auto }
+.cf-card { margin-top: 40px; padding: 40px; border-radius: 28px; background: var(--bg2); border: 1px solid var(--line) }
+.cf-card .bk-rv { grid-template-columns: 150px minmax(0, 1fr) }
+.cf-stamp { display: inline-flex; align-items: center; justify-content: center; width: 112px; height: 112px; border-radius: 50%; background: var(--pop); color: #35322E; font: 700 15px/1.1 var(--sans); letter-spacing: .06em; text-transform: uppercase; text-align: center; transform: rotate(10deg); box-shadow: 0 14px 30px -16px rgba(53, 50, 46, .55) }
+
+/* ------------------------------------------------------------ Responsive */
+@media (max-width: 1080px) {
+  .bk-grid { grid-template-columns: minmax(0, 1fr) }
+  .bk-sum { position: static }
+  .bk-when { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 820px) {
+  .bk-panel { padding: 24px 20px; border-radius: 24px }
+  .bk-h { font-size: 34px }
+  .bk-sub { margin-bottom: 24px; font-size: 15px }
+  .bk-svcs { grid-template-columns: minmax(0, 1fr) }
+  .bk-svc { min-height: 0; padding: 20px }
+  .bk-svc .nm { font-size: 26px }
+  .bk-steps { gap: 6px }
+  .bk-steps button { justify-content: center; min-height: 52px; padding: 6px }
+  .bk-steps .lbl { display: none }
+  .bk-steps .n { width: 36px; height: 36px }
+  .bk-slot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .bk-rv { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px }
+  .bk-rv dt { grid-column: 1 / -1 }
+  .bk-rv .big-v { font-size: 24px }
+  .bk-total strong { font-size: 40px }
+  .bk-nav { flex-wrap: wrap }
+  .bk-nav .btn { flex: 1; justify-content: center }
+  .bk-count { order: -1; width: 100%; text-align: center }
+  .bk-sum { padding: 24px 20px; border-radius: 24px }
+  .cf-card { padding: 24px 20px }
+  .cf-card .bk-rv { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 420px) {
+  .bk-slot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .bk-day { border-radius: 10px; font-size: 14px }
+}
+
+/* Fixes on top of site.css (the site's .stats rule zeroes .wrap's side padding) */
+.wrap.stats { padding-left: 40px; padding-right: 40px }
+@media (max-width: 820px) {
+  .wrap.stats { padding-left: 20px; padding-right: 20px }
+  .bk-hero .sk2 { display: none }
+  .pay-x { display: none }
+}
+
+/* Booking-only page: centred headings and copy */
+.bk-only { border-top: 0; padding: 72px 0 120px; min-height: calc(100vh - 85px) }
+.bk-head { text-align: center }
+.bk-head .eyebrow { justify-content: center }
+.bk-head .lede { margin-left: auto; margin-right: auto }
+.bk-step .bk-h { width: 100%; text-align: center }
+.bk-step .bk-sub { margin-left: auto; margin-right: auto; text-align: center }
+.bk-svc { text-align: left }
+.bk-hint { text-align: center }
+@media (max-width: 820px) {
+  .bk-only { padding: 40px 0 72px }
+}
+
+/* Brand logo in the header */
+.bk-logo { display: inline-flex; align-items: center; line-height: 0 }
+.bk-logo img { display: block; height: 40px; width: auto }
+@media (max-width: 820px) {
+  .bk-logo img { height: 26px }
+  .nav .wrap { gap: 12px }
+  .nav .btn { min-height: 40px; padding: 0 16px; font-size: 13px; white-space: nowrap }
+}
+@media (max-width: 380px) { .bk-logo img { height: 22px } }
+
+/* ------------------------------------------------------------ Podcast / Studio switch */
+.bk-switch { display: inline-flex; gap: 4px; margin-top: 24px; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2) }
+.bk-switch a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; font: 600 14px/1 var(--sans); color: var(--muted); text-decoration: none; transition: background .3s, color .3s }
+.bk-switch a:hover { color: var(--ink) }
+.bk-switch a.on { background: #35322E; color: #FFF8E5 }
+
+/* ------------------------------------------------------------ Studio booking */
+.bk-steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+.st-list { display: grid; gap: 14px }
+.st-card {
+  position: relative; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 0; overflow: hidden;
+  border-radius: 22px; background: var(--bg); border: 1px solid var(--line); cursor: pointer;
+  transition: border-color .35s, background .35s, transform .5s var(--ease);
+}
+.st-card input { position: absolute; opacity: 0; width: 1px; height: 1px }
+.st-card:hover { border-color: var(--ink); transform: translateY(-3px) }
+.st-card:has(input:checked) { background: var(--pop); border-color: var(--ink) }
+.st-card:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px }
+.st-photo { position: relative; display: block; min-height: 180px; background: var(--bg3) }
+.st-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.st-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-style: italic; font-size: 96px; color: rgba(53, 50, 46, .25) }
+.st-more { position: absolute; left: 10px; bottom: 10px; padding: 5px 10px; border-radius: 999px; background: rgba(53, 50, 46, .8); color: #FFF8E5; font: 600 12px/1 var(--sans) }
+.st-body { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 22px 24px }
+.st-body .tick { position: absolute; top: 20px; right: 20px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-size: 15px; color: transparent }
+.st-card:has(input:checked) .tick { background: #35322E; border-color: #35322E; color: #FFF8E5 }
+.st-body .nm { padding-right: 40px; font-family: var(--serif); font-size: 32px; line-height: 1 }
+.st-body .desc { font-size: 14px; line-height: 1.55; color: var(--muted) }
+.st-card:has(input:checked) .desc { color: #35322E }
+.st-facs { display: flex; flex-wrap: wrap; gap: 6px }
+.st-price { margin-top: auto; font: 600 17px/1 var(--sans); color: var(--ink) }
+.st-gallery { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 0 4px 4px }
+.st-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px }
+.st-durs { display: flex; flex-wrap: wrap; gap: 8px }
+.st-dur {
+  display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 110px; padding: 12px 16px;
+  border-radius: 16px; border: 1px solid rgba(53, 50, 46, .35); background: var(--bg); color: var(--ink); cursor: pointer;
+  font-family: var(--sans); text-align: left; transition: background .25s, color .25s, border-color .25s, transform .4s var(--ease);
+}
+.st-dur:hover { border-color: var(--ink); transform: translateY(-2px) }
+.st-dur .l { font: 600 15px/1 var(--sans) }
+.st-dur .p { font-size: 13px; color: var(--muted) }
+.st-dur.sel { background: #35322E; border-color: #35322E; color: #FFF8E5 }
+.st-dur.sel .p { color: var(--pop) }
+.bk-days[aria-busy="true"] { opacity: .5 }
+
+@media (max-width: 820px) {
+  .bk-steps-5 { grid-template-columns: repeat(5, minmax(0, 1fr)) }
+  .st-card { grid-template-columns: minmax(0, 1fr) }
+  .st-photo { min-height: 170px }
+  .st-body .nm { font-size: 26px }
+  .st-dur { min-width: 0; flex: 1 1 40% }
+  .bk-switch { width: 100%; justify-content: center }
+  .bk-switch a { flex: 1; justify-content: center; padding: 0 10px; font-size: 13px }
+}

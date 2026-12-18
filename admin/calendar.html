@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calendar — Bookly Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/styles.css">
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+<div class="sidebar-overlay" onclick="toggleSidebar()"></div>
+<aside class="sidebar" style="width:260px;padding:1.25rem;display:flex;flex-direction:column;gap:1.25rem;height:100vh;position:fixed;top:0;left:0">
+  <a href="dashboard.html" style="display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.05rem;padding:.25rem .25rem">
+    <span style="width:32px;height:32px;border-radius:.6rem;background:var(--primary);color:#fff;display:inline-flex;align-items:center;justify-content:center"><i data-lucide="calendar-check-2" style="width:18px;height:18px"></i></span>
+    Bookly
+  </a>
+  <nav style="display:flex;flex-direction:column;gap:.25rem;flex:1">
+    <a href="dashboard.html" class="nav-link "><i data-lucide="layout-dashboard" style="width:18px;height:18px"></i>Dashboard</a>
+<a href="appointments.html" class="nav-link "><i data-lucide="calendar-clock" style="width:18px;height:18px"></i>Appointments</a>
+<a href="calendar.html" class="nav-link active"><i data-lucide="calendar-days" style="width:18px;height:18px"></i>Calendar</a>
+<a href="services.html" class="nav-link "><i data-lucide="scissors" style="width:18px;height:18px"></i>Services</a>
+<a href="timeslots.html" class="nav-link "><i data-lucide="clock" style="width:18px;height:18px"></i>Time Slots</a>
+<a href="payments.html" class="nav-link "><i data-lucide="credit-card" style="width:18px;height:18px"></i>Payments</a>
+<a href="settings.html" class="nav-link "><i data-lucide="settings" style="width:18px;height:18px"></i>Settings</a>
+  </nav>
+  <a href="../index.html" class="nav-link"><i data-lucide="external-link" style="width:18px;height:18px"></i>Customer site</a>
+</aside>
+
+<main style="min-height:100vh" id="main">
+  <header style="position:sticky;top:0;z-index:20;background:color-mix(in oklab, var(--bg) 88%, transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.5rem">
+      <div style="display:flex;align-items:center;gap:.75rem">
+        <button class="btn btn-ghost" onclick="toggleSidebar()" style="padding:.45rem;display:none" id="hamb"><i data-lucide="menu" style="width:18px;height:18px"></i></button>
+        <h2 style="font-size:1.05rem">Calendar</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <div style="position:relative;display:none" id="searchWrap">
+          <i data-lucide="search" style="width:16px;height:16px;position:absolute;left:.7rem;top:50%;transform:translateY(-50%);color:var(--muted)"></i>
+          <input class="input" placeholder="Search…" style="padding-left:2rem;width:240px">
+        </div>
+        <button class="btn btn-ghost" onclick="toggleTheme()" aria-label="Toggle theme" style="padding:.5rem"><i data-lucide="sun-moon" style="width:18px;height:18px"></i></button>
+        <div style="width:36px;height:36px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:.85rem">AK</div>
+      </div>
+    </div>
+  </header>
+  <div style="padding:1.5rem;max-width:1400px;margin:0 auto" class="fade-in">
+    
+<div class="card" style="padding:1.25rem">
+  <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:space-between;align-items:center;margin-bottom:1.25rem">
+    <div style="display:flex;align-items:center;gap:.5rem">
+      <button class="btn btn-ghost" onclick="navMonth(-1)" style="padding:.45rem"><i data-lucide="chevron-left" style="width:16px;height:16px"></i></button>
+      <h3 id="calLabel" style="font-size:1.1rem;min-width:170px;text-align:center">May 2026</h3>
+      <button class="btn btn-ghost" onclick="navMonth(1)" style="padding:.45rem"><i data-lucide="chevron-right" style="width:16px;height:16px"></i></button>
+      <button class="btn btn-ghost" style="margin-left:.5rem;font-size:.8rem;padding:.45rem .8rem">Today</button>
+    </div>
+    <div style="display:flex;gap:.3rem;background:var(--surface-2);padding:.25rem;border-radius:.6rem">
+      <button class="btn" id="vMonth" onclick="setView('month')" style="background:var(--surface);font-size:.8rem;padding:.4rem .8rem">Month</button>
+      <button class="btn btn-ghost" id="vWeek" onclick="setView('week')" style="font-size:.8rem;padding:.4rem .8rem;border-color:transparent">Week</button>
+    </div>
+  </div>
+
+  <div id="monthView">
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem;font-size:.72rem;color:var(--muted);text-align:center;font-weight:600;margin-bottom:.5rem">
+      <div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div>
+    </div>
+    <div id="monthGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:.4rem"></div>
+  </div>
+
+  <div id="weekView" style="display:none">
+    <div style="overflow-x:auto" class="scrollbar-thin">
+      <div style="display:grid;grid-template-columns:60px repeat(7,minmax(110px,1fr));gap:1px;background:var(--border);border-radius:.6rem;overflow:hidden;min-width:780px">
+        <div style="background:var(--surface)"></div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Mon 4</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Tue 5</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Wed 6</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Thu 7</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Fri 8</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Sat 9</div>
+        <div style="background:var(--surface-2);padding:.55rem;text-align:center;font-size:.78rem;font-weight:600">Sun 10</div>
+        <div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">09:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"><div style="background:var(--primary-soft);color:var(--primary-deep);font-size:.7rem;padding:.25rem .4rem;border-radius:.35rem;font-weight:600">James R.</div></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">10:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"><div style="background:var(--primary-soft);color:var(--primary-deep);font-size:.7rem;padding:.25rem .4rem;border-radius:.35rem;font-weight:600">Sarah J.</div></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">11:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"><div style="background:rgba(245,158,11,.18);color:#b45309;font-size:.7rem;padding:.25rem .4rem;border-radius:.35rem;font-weight:600">M. Chen</div></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">12:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">13:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">14:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"><div style="background:rgba(16,185,129,.18);color:#047857;font-size:.7rem;padding:.25rem .4rem;border-radius:.35rem;font-weight:600">Emma W.</div></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">15:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);padding:.4rem .35rem;text-align:right;font-size:.72rem;color:var(--muted)">16:00</div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div><div style="background:var(--surface);min-height:46px;padding:.2rem"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+  </div>
+</main>
+
+<style>
+@media(min-width:1024px){ #main{margin-left:260px} }
+@media(max-width:1023px){ #hamb{display:inline-flex !important} }
+@media(min-width:768px){ #searchWrap{display:block !important} }
+</style>
+
+<script src="../assets/mock-data.js"></script>
+<script src="../assets/app.js"></script>
+<script>
+let cM = new Date(2026,4,1);
+const bookingsByDay = {5:2,6:2,7:1,8:1,9:1,12:3,15:2,18:1,22:4,25:2};
+function navMonth(d){ cM = new Date(cM.getFullYear(),cM.getMonth()+d,1); renderMonth(); }
+function renderMonth(){
+  document.getElementById('calLabel').textContent = cM.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const first = new Date(cM.getFullYear(),cM.getMonth(),1);
+  const startW = first.getDay();
+  const days = new Date(cM.getFullYear(),cM.getMonth()+1,0).getDate();
+  let h='';
+  for(let i=0;i<startW;i++) h += '<div></div>';
+  for(let d=1;d<=days;d++){
+    const count = bookingsByDay[d]||0;
+    h += `<div class="cal-day" style="aspect-ratio:auto;min-height:96px;align-items:flex-start;justify-content:flex-start">
+      <span style="font-size:.85rem;font-weight:600;width:100%;text-align:left">${d}</span>
+      ${count? `<div style="margin-top:.35rem;display:flex;flex-direction:column;gap:.2rem;width:100%">${Array.from({length:Math.min(count,2)}).map((_,i)=>`<div style="background:var(--primary-soft);color:var(--primary-deep);font-size:.65rem;padding:.15rem .35rem;border-radius:.3rem;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${['10:00 Sarah','14:00 Emma','11:30 Mike','15:00 Sophie'][i]}</div>`).join('')}${count>2?`<div class="muted" style="font-size:.65rem">+${count-2} more</div>`:''}</div>`:''}
+    </div>`;
+  }
+  document.getElementById('monthGrid').innerHTML = h;
+}
+function setView(v){
+  document.getElementById('monthView').style.display = v==='month'?'block':'none';
+  document.getElementById('weekView').style.display = v==='week'?'block':'none';
+  document.getElementById('vMonth').style.background = v==='month'?'var(--surface)':'transparent';
+  document.getElementById('vWeek').style.background = v==='week'?'var(--surface)':'transparent';
+}
+renderMonth();
+</script>
+<script>lucide.createIcons();</script>
+</body>
+</html>

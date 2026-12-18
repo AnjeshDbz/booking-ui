@@ -1,0 +1,7 @@
+# Safety net. The web server's document root must be the public/ folder, and then
+# Apache never reads this file. If this project folder is ever served directly instead
+# (a common shared-hosting mistake), refuse EVERYTHING: source code, .env, backups,
+# the database file and the old prototype pages. A blank site is better than a leak.
+
+Require all denied
+Options -Indexes
